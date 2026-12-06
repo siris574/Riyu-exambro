@@ -4,535 +4,510 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Riyu Exambro</title>
-  <!-- Library QR Code Scanner -->
-  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      background-color: #ffffff;
-      color: #1f2937;
-      height: 100vh;
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #f5f7fa;
+      color: #1e293b;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
     }
 
-    /* ================= HOME VIEW ================= */
-    #homeView {
+    /* HALAMAN UTAMA (HOME) */
+    #home-screen {
       display: flex;
       flex-direction: column;
       height: 100%;
-      width: 100%;
+      padding: 18px 16px;
+      justify-content: space-between;
     }
 
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 16px 20px;
-      background: #ffffff;
+      padding: 4px 2px;
     }
 
     .app-title {
       font-size: 20px;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-badge {
+      background: #1d6ce0;
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
       font-weight: 600;
-      color: #111827;
     }
 
     .top-icons {
       display: flex;
+      gap: 12px;
       align-items: center;
-      gap: 16px;
     }
 
     .icon-btn {
-      background: none;
-      border: none;
-      cursor: pointer;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 4px;
-      color: #111827;
+      cursor: pointer;
+      color: #1d6ce0;
+      font-size: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
     }
 
-    .icon-btn svg {
-      width: 24px;
-      height: 24px;
+    .main-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 20px 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+      margin: auto 0;
     }
 
-    .main-content {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 0 24px;
-      margin-top: -60px;
-    }
-
-    /* Input URL dengan ikon kamera di dalam */
-    .url-input-group {
+    .input-group {
       position: relative;
       display: flex;
       align-items: center;
-      width: 100%;
-      margin-bottom: 16px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      padding: 4px 8px 4px 12px;
+      margin-bottom: 14px;
     }
 
-    .url-input {
+    .input-group:focus-within {
+      border-color: #1d6ce0;
+    }
+
+    .input-group input {
       width: 100%;
-      height: 52px;
-      padding: 0 48px 0 16px;
-      border: 1.5px solid #6b7280;
-      border-radius: 6px;
-      font-size: 16px;
-      color: #111827;
+      border: none;
       outline: none;
-      transition: border-color 0.2s;
+      font-size: 14px;
+      padding: 10px 8px 10px 0;
+      color: #0f172a;
+      background: transparent;
     }
 
-    .url-input:focus {
-      border-color: #1976d2;
-    }
-
-    .url-input::placeholder {
-      color: #6b7280;
-    }
-
-    .inside-cam-btn {
-      position: absolute;
-      right: 12px;
-      background: none;
+    .qr-trigger-btn {
+      background: transparent;
       border: none;
       cursor: pointer;
-      color: #374151;
+      padding: 6px;
+      color: #475569;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 4px;
     }
 
-    /* Tombol Utama */
     .btn-primary {
       width: 100%;
-      height: 48px;
-      background-color: #1976d2;
+      background: #1d6ce0;
       color: #ffffff;
       border: none;
-      border-radius: 6px;
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: 0.5px;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 14px;
-      box-shadow: 0 2px 4px rgba(25, 118, 210, 0.25);
-      transition: background-color 0.15s;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 6px rgba(29, 108, 224, 0.25);
     }
 
     .btn-primary:active {
-      background-color: #1565c0;
+      background: #1557b8;
     }
 
-    /* ================= QR SCANNER VIEW ================= */
-    #scannerView {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: #000000;
-      z-index: 100;
-      flex-direction: column;
-    }
-
-    .scanner-header {
+    .btn-secondary {
+      width: 100%;
+      background: #0ea5e9;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 16px;
-      padding: 16px 20px;
-      background: #ffffff;
-      color: #111827;
-      z-index: 102;
+      justify-content: center;
+      gap: 8px;
     }
 
-    .scanner-header span {
-      font-size: 19px;
-      font-weight: 600;
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+      padding-bottom: 6px;
     }
 
-    .camera-wrapper {
-      position: relative;
-      flex: 1;
+    /* HALAMAN SCAN QR */
+    #qr-screen {
+      display: none;
+      flex-direction: column;
       width: 100%;
       height: 100%;
-      overflow: hidden;
+      background: #000000;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+    }
+
+    .qr-header {
+      background: #ffffff;
+      color: #0f172a;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 17px;
+      font-weight: 600;
+      z-index: 52;
+    }
+
+    .qr-back-btn {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: #0f172a;
+      padding: 2px 6px;
+    }
+
+    #qr-reader {
+      width: 100%;
+      flex: 1;
       background: #000;
+      overflow: hidden;
     }
 
-    #reader {
-      width: 100% !important;
-      height: 100% !important;
-      border: none !important;
-    }
-
-    /* Menghilangkan kotak/bingkai bawaan library agar kamera bersih full screen */
-    #reader__scan_region {
-      width: 100% !important;
-      height: 100% !important;
-    }
-    #reader__scan_region video {
-      width: 100% !important;
-      height: 100% !important;
-      object-fit: cover !important;
-    }
-    #reader__dashboard,
-    #qr-shaded-region {
-      display: none !important;
-    }
-
-    /* Tombol Flash & Switch Camera di pojok kanan bawah */
-    .scanner-controls {
-      position: absolute;
-      bottom: 32px;
-      right: 20px;
+    .qr-controls {
+      position: fixed;
+      right: 18px;
+      bottom: 28px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      z-index: 105;
+      gap: 12px;
+      z-index: 55;
     }
 
-    .fab-cam {
+    .qr-fab {
       width: 48px;
       height: 48px;
-      border-radius: 50%;
+      border-radius: 12px;
       background: #ffffff;
       border: none;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      color: #111827;
+      font-size: 20px;
+      color: #0f172a;
     }
 
-    .fab-cam.active {
-      background: #facc15;
-    }
-
-    /* ================= EXAM WEBVIEW ================= */
-    #examView {
+    /* HALAMAN UJIAN (EXAM VIEW) */
+    #exam-screen {
       display: none;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
       position: fixed;
       inset: 0;
       background: #ffffff;
-      z-index: 200;
-      flex-direction: column;
+      z-index: 40;
     }
 
     .exam-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 16px;
-      background: #1976d2;
+      height: 44px;
+      background: #1d6ce0;
       color: #ffffff;
-      font-size: 14px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
       font-weight: 600;
+      flex-shrink: 0;
     }
 
     .exam-status {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
-    #examFrame {
-      flex: 1;
-      width: 100%;
-      border: none;
-    }
-
-    /* Floating Robot Button & Panel */
-    #robotFab {
-      position: fixed;
-      bottom: 24px;
-      right: 20px;
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: #1976d2;
+    .btn-exit-exam {
+      background: #ef4444;
       color: #fff;
-      border: 2px solid #fff;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-      display: flex;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #exam-frame {
+      width: 100%;
+      flex: 1;
+      border: none;
+      background: #fff;
+    }
+
+    /* FLOATING ROBOT BUTTON & PANEL */
+    #robot-fab {
+      position: fixed;
+      bottom: 20px;
+      right: 16px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #1d6ce0;
+      color: #fff;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      display: none;
       align-items: center;
       justify-content: center;
-      font-size: 24px;
+      font-size: 22px;
       cursor: pointer;
-      z-index: 250;
-      touch-action: none;
+      z-index: 90;
     }
 
-    #robotPanel {
+    #robot-panel {
       display: none;
       position: fixed;
-      top: 80px;
-      left: 20px;
-      width: 280px;
-      background: rgba(255, 255, 255, 0.95);
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-      z-index: 260;
-      overflow: hidden;
+      bottom: 76px;
+      right: 16px;
+      width: 270px;
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      z-index: 95;
+      border: 1px solid rgba(255,255,255,0.15);
     }
 
-    .panel-header {
-      background: #1e293b;
-      color: #fff;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 600;
+    #robot-panel.stealth {
+      background: rgba(15, 23, 42, 0.35);
+    }
+
+    .panel-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      cursor: move;
-    }
-
-    .panel-body {
-      padding: 12px;
       font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255,255,255,0.15);
     }
 
-    /* ================= MODAL ================= */
-    .modal-backdrop {
+    .panel-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .panel-mini-btn {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .panel-btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .panel-btn.danger {
+      background: #dc2626;
+      grid-column: span 2;
+    }
+
+    /* MODAL KODE BERGABUNG */
+    #code-modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.5);
-      z-index: 300;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 80;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
     }
 
     .modal-box {
       background: #fff;
       width: 100%;
       max-width: 340px;
-      border-radius: 10px;
-      padding: 20px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      border-radius: 14px;
+      padding: 18px;
     }
 
-    .modal-title {
-      font-size: 17px;
-      font-weight: 600;
+    .modal-box h3 {
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    .modal-box input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
       margin-bottom: 12px;
+      outline: none;
     }
 
-    .modal-actions {
+    .modal-row {
       display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 16px;
+      gap: 8px;
     }
 
-    .btn-flat {
-      padding: 8px 14px;
-      border: none;
-      border-radius: 6px;
-      font-weight: 600;
-      cursor: pointer;
-      background: #e5e7eb;
-      color: #111827;
-    }
-
-    .btn-flat.blue {
-      background: #1976d2;
-      color: #fff;
-    }
-
-    /* Toast */
+    /* TOAST NOTIFIKASI */
     #toast {
       position: fixed;
-      bottom: 30px;
+      bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
-      background: #1f2937;
+      background: #1e293b;
       color: #fff;
-      padding: 10px 18px;
-      border-radius: 20px;
+      padding: 10px 16px;
+      border-radius: 8px;
       font-size: 13px;
-      z-index: 400;
       display: none;
+      z-index: 100;
+      white-space: nowrap;
     }
   </style>
 </head>
 <body>
 
-  <!-- ================= 1. HALAMAN UTAMA ================= -->
-  <div id="homeView">
+  <!-- HALAMAN UTAMA -->
+  <div id="home-screen">
     <div class="top-bar">
-      <div class="app-title">Riyu Exambro</div>
+      <div class="app-title">
+        Riyu Exambro <span class="app-badge">PRO</span>
+      </div>
       <div class="top-icons">
-        <!-- Ikon Topi Wisuda (Ungu) -->
-        <button class="icon-btn" onclick="openJoinModal()" title="Mode Ujian">
-          <svg viewBox="0 0 24 24" fill="#6366f1">
-            <path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/>
-          </svg>
-        </button>
-        <!-- Ikon QR Code -->
-        <button class="icon-btn" onclick="openScanner()" title="Scan QR">
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M3 11h8V3H3v8zm2-6h4v4H5V5zm8-2v8h8V3h-8zm6 6h-4V5h4v4zM3 21h8v-8H3v8zm2-6h4v4H5v-4zm13-2h-2v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/>
-          </svg>
-        </button>
-        <!-- Ikon Riwayat -->
-        <button class="icon-btn" onclick="openHistoryModal()" title="Riwayat">
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/>
-          </svg>
-        </button>
-        <!-- Ikon Info -->
-        <button class="icon-btn" onclick="openInfoModal()" title="Tentang">
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
-          </svg>
-        </button>
+        <button class="icon-btn" onclick="openQrScanner()" title="Scan QR">📷</button>
+        <button class="icon-btn" onclick="loadLastUrl()" title="Riwayat">🕒</button>
       </div>
     </div>
 
-    <div class="main-content">
-      <!-- Kolom URL + Ikon Kamera QR di Dalam -->
-      <div class="url-input-group">
-        <input type="text" id="urlInput" class="url-input" placeholder="Masukkan URL" autocomplete="off" />
-        <button class="inside-cam-btn" onclick="openScanner()" title="Scan QR URL">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-            <circle cx="12" cy="13" r="4"/>
+    <div class="main-card">
+      <div class="input-group">
+        <input type="url" id="url-input" placeholder="Masukkan URL" autocomplete="off" />
+        <button class="qr-trigger-btn" onclick="openQrScanner()" title="Scan QR Code">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
           </svg>
         </button>
       </div>
 
-      <!-- Tombol AKSES URL -->
       <button class="btn-primary" onclick="accessUrl()">AKSES URL</button>
+      <button class="btn-secondary" onclick="openCodeModal()">KODE BERGABUNG</button>
+    </div>
 
-      <!-- Tombol KODE BERGABUNG -->
-      <button class="btn-primary" onclick="openJoinModal()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12zM6 10h2v2H6zm0 4h8v2H6zm10 0h2v2h-2zm-6-4h8v2h-8z"/>
-        </svg>
-        KODE BERGABUNG
-      </button>
+    <div class="footer-note">
+      Riyu Exambro • Mode Ujian Aman
     </div>
   </div>
 
-  <!-- ================= 2. HALAMAN SCAN QR-CODE ================= -->
-  <div id="scannerView">
-    <div class="scanner-header">
-      <button class="icon-btn" onclick="closeScanner()">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <path d="M19 12H5M12 19l-7-7 7-7"/>
-        </svg>
-      </button>
+  <!-- HALAMAN SCAN QR -->
+  <div id="qr-screen">
+    <div class="qr-header">
+      <button class="qr-back-btn" onclick="closeQrScanner()">←</button>
       <span>Scan Qr-Code</span>
     </div>
-
-    <div class="camera-wrapper">
-      <div id="reader"></div>
-
-      <!-- Tombol Flash & Ganti Kamera -->
-      <div class="scanner-controls">
-        <button class="fab-cam" id="flashBtn" onclick="toggleFlash()" title="Flash">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M7 2v11h3v9l7-12h-4l4-8z"/>
-          </svg>
-        </button>
-        <button class="fab-cam" onclick="switchCamera()" title="Ganti Kamera">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4"/>
-            <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/>
-          </svg>
-        </button>
-      </div>
+    <div id="qr-reader"></div>
+    <div class="qr-controls">
+      <button class="qr-fab" onclick="toggleFlash()" title="Flash">⚡</button>
+      <button class="qr-fab" onclick="switchCamera()" title="Ganti Kamera">🔄</button>
     </div>
   </div>
 
-  <!-- ================= 3. HALAMAN UJIAN (EXAM VIEW) ================= -->
-  <div id="examView">
+  <!-- HALAMAN UJIAN -->
+  <div id="exam-screen">
     <div class="exam-header">
       <span>Riyu Exambro</span>
       <div class="exam-status">
-        <span id="clockText">00:00</span>
-        <span id="batteryText">100%</span>
-        <button onclick="exitExam()" style="background:#ef4444;color:#fff;border:none;padding:4px 10px;border-radius:4px;font-size:12px;cursor:pointer;">Keluar</button>
+        <span id="clock-text">00:00</span>
+        <span id="battery-text">🔋 100%</span>
+        <button class="btn-exit-exam" onclick="exitExam()">Keluar</button>
       </div>
     </div>
-    <iframe id="examFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+    <iframe id="exam-frame" allow="camera; microphone; fullscreen"></iframe>
+  </div>
 
-    <!-- Floating Robot Button -->
-    <div id="robotFab" onclick="toggleRobotPanel()">🤖</div>
-
-    <!-- Floating Assistant Panel -->
-    <div id="robotPanel">
-      <div class="panel-header" id="panelDrag">
-        <span>Asisten Riyu</span>
-        <div style="display:flex;gap:8px;">
-          <button onclick="toggleStealth()" style="background:none;border:none;color:#fff;cursor:pointer;font-size:12px;">👁️</button>
-          <button onclick="toggleRobotPanel()" style="background:none;border:none;color:#fff;cursor:pointer;">✕</button>
-        </div>
+  <!-- TOMBOL & PANEL ROBOT MELAYANG -->
+  <button id="robot-fab" onclick="toggleRobotPanel()">🤖</button>
+  <div id="robot-panel">
+    <div class="panel-head">
+      <span>🤖 Asisten Riyu</span>
+      <div class="panel-actions">
+        <button class="panel-mini-btn" onclick="toggleStealth()">Transparan</button>
+        <button class="panel-mini-btn" onclick="toggleRobotPanel()">✕</button>
       </div>
-      <div class="panel-body">
-        <p style="margin-bottom:8px;color:#475569;">Pilih jawaban cepat atau bantu cari:</p>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-          <button class="btn-flat blue" onclick="showToast('Jawaban: Opsi 1')">Opsi 1</button>
-          <button class="btn-flat blue" onclick="showToast('Jawaban: Opsi 2')">Opsi 2</button>
-          <button class="btn-flat blue" onclick="showToast('Jawaban: Opsi 3')">Opsi 3</button>
-          <button class="btn-flat blue" onclick="showToast('Jawaban: Opsi 4')">Opsi 4</button>
-        </div>
-      </div>
+    </div>
+    <div class="panel-grid">
+      <button class="panel-btn" onclick="reloadExam()">🔄 Muat Ulang</button>
+      <button class="panel-btn" onclick="toggleFullscreen()">⛶ Layar Penuh</button>
+      <button class="panel-btn danger" onclick="exitExam()">🚪 Keluar Ujian</button>
     </div>
   </div>
 
-  <!-- ================= MODAL KODE BERGABUNG ================= -->
-  <div class="modal-backdrop" id="joinModal">
+  <!-- MODAL KODE BERGABUNG -->
+  <div id="code-modal">
     <div class="modal-box">
-      <div class="modal-title">Masukkan Kode Bergabung</div>
-      <input type="text" id="joinCodeInput" class="url-input" placeholder="Contoh: MTK-01" style="height:44px;" />
-      <div class="modal-actions">
-        <button class="btn-flat" onclick="closeModal('joinModal')">Batal</button>
-        <button class="btn-flat blue" onclick="submitJoinCode()">Masuk</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= MODAL RIWAYAT ================= -->
-  <div class="modal-backdrop" id="historyModal">
-    <div class="modal-box">
-      <div class="modal-title">Riwayat URL</div>
-      <div id="historyList" style="max-height:200px;overflow-y:auto;font-size:14px;color:#374151;"></div>
-      <div class="modal-actions">
-        <button class="btn-flat blue" onclick="closeModal('historyModal')">Tutup</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= MODAL INFO ================= -->
-  <div class="modal-backdrop" id="infoModal">
-    <div class="modal-box">
-      <div class="modal-title">Riyu Exambro</div>
-      <p style="font-size:14px;color:#4b5563;line-height:1.5;">Aplikasi browser ujian aman dengan pemindai QR Code dan akses kode ruang ujian.</p>
-      <div class="modal-actions">
-        <button class="btn-flat blue" onclick="closeModal('infoModal')">Tutup</button>
+      <h3>Masukkan Kode Bergabung</h3>
+      <input type="text" id="join-code-input" placeholder="Contoh: UJIAN2026" />
+      <div class="modal-row">
+        <button class="btn-primary" style="margin:0;background:#64748b;" onclick="closeCodeModal()">Batal</button>
+        <button class="btn-primary" style="margin:0;" onclick="submitJoinCode()">Masuk</button>
       </div>
     </div>
   </div>
@@ -540,85 +515,191 @@
   <div id="toast"></div>
 
   <script>
-    // Daftar Kode Bergabung (Bisa kamu tambah sesuai kebutuhan)
-    const EXAM_CODES = {
-      "MTK01": "https://forms.google.com",
-      "IPA02": "https://forms.google.com",
-      "BINDO03": "https://forms.google.com"
-    };
-
     let html5QrCode = null;
-    let currentFacingMode = "environment"; // "environment" = belakang, "user" = depan
-    let flashOn = false;
+    let currentFacingMode = "environment";
+    let isFlashOn = false;
 
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.style.display = "block";
-      setTimeout(() => { t.style.display = "none"; }, 2500);
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => { t.style.display = "none"; }, 2500);
     }
 
-    // Validasi dan Buka URL
+    function normalizeUrl(raw) {
+      let url = raw.trim();
+      if (!url) return "";
+      if (!/^https?:\/\//i.test(url)) {
+        url = "https://" + url;
+      }
+      return url;
+    }
+
     function accessUrl() {
-      let raw = document.getElementById("urlInput").value.trim();
-      if (!raw) {
-        showToast("Masukkan URL terlebih dahulu!");
+      const raw = document.getElementById("url-input").value;
+      const url = normalizeUrl(raw);
+      if (!url) {
+        showToast("URL tidak boleh kosong!");
         return;
       }
-      if (!raw.startsWith("http://") && !raw.startsWith("https://")) {
-        raw = "https://" + raw;
+      localStorage.setItem("riyu_last_url", url);
+      startExam(url);
+    }
+
+    function loadLastUrl() {
+      const last = localStorage.getItem("riyu_last_url");
+      if (last) {
+        document.getElementById("url-input").value = last;
+        showToast("URL terakhir dimuat");
+      } else {
+        showToast("Belum ada riwayat URL");
       }
-      saveHistory(raw);
-      startExam(raw);
     }
 
     function startExam(url) {
-      document.getElementById("homeView").style.display = "none";
-      document.getElementById("examView").style.display = "flex";
-      document.getElementById("examFrame").src = url;
-      updateClock();
-      updateBattery();
+      document.getElementById("home-screen").style.display = "none";
+      document.getElementById("exam-screen").style.display = "flex";
+      document.getElementById("robot-fab").style.display = "flex";
+      document.getElementById("exam-frame").src = url;
+      try {
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } catch (e) {}
     }
 
     function exitExam() {
-      document.getElementById("examFrame").src = "about:blank";
-      document.getElementById("examView").style.display = "none";
-      document.getElementById("homeView").style.display = "flex";
-    }
-
-    // ================= KAMERA QR SCANNER =================
-    async function openScanner() {
-      document.getElementById("scannerView").style.display = "flex";
-      await startCamera();
-    }
-
-    async function startCamera() {
-      if (html5QrCode) {
-        try { await html5QrCode.stop(); } catch (e) {}
+      if (confirm("Keluar dari sesi ujian?")) {
+        document.getElementById("exam-frame").src = "about:blank";
+        document.getElementById("exam-screen").style.display = "none";
+        document.getElementById("robot-fab").style.display = "none";
+        document.getElementById("robot-panel").style.display = "none";
+        document.getElementById("home-screen").style.display = "flex";
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+        } catch (e) {}
       }
-      html5QrCode = new Html5Qrcode("reader");
-      const config = { fps: 15, aspectRatio: window.innerHeight / window.innerWidth };
+    }
 
+    function reloadExam() {
+      const frame = document.getElementById("exam-frame");
+      if (frame.src && frame.src !== "about:blank") {
+        frame.src = frame.src;
+        showToast("Halaman dimuat ulang");
+      }
+    }
+
+    function toggleRobotPanel() {
+      const panel = document.getElementById("robot-panel");
+      panel.style.display = panel.style.display === "block" ? "none" : "block";
+    }
+
+    function toggleStealth() {
+      document.getElementById("robot-panel").classList.toggle("stealth");
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    /* KODE BERGABUNG */
+    function openCodeModal() {
+      document.getElementById("code-modal").style.display = "flex";
+    }
+    function closeCodeModal() {
+      document.getElementById("code-modal").style.display = "none";
+    }
+    function submitJoinCode() {
+      const code = document.getElementById("join-code-input").value.trim();
+      if (!code) {
+        showToast("Masukkan kode dulu!");
+        return;
+      }
+      closeCodeModal();
+      showToast("Kode tidak ditemukan / gunakan URL langsung");
+    }
+
+    /* SCANNER QR */
+    async function openQrScanner() {
+      document.getElementById("qr-screen").style.display = "flex";
+      isFlashOn = false;
       try {
+        if (!html5QrCode) {
+          html5QrCode = new Html5Qrcode("qr-reader");
+        }
         await html5QrCode.start(
           { facingMode: currentFacingMode },
-          config,
+          { fps: 10, qrbox: { width: 240, height: 240 } },
           (decodedText) => {
-            closeScanner();
-            document.getElementById("urlInput").value = decodedText;
-            showToast("QR Terdeteksi!");
+            document.getElementById("url-input").value = decodedText;
+            closeQrScanner();
+            showToast("QR berhasil dipindai!");
             accessUrl();
           },
           () => {}
         );
       } catch (err) {
-        showToast("Gagal membuka kamera. Pastikan izin kamera aktif.");
+        showToast("Izin kamera ditolak atau tidak tersedia");
       }
     }
 
-    async function closeScanner() {
-      if (html5QrCode) {
-        try { await html5QrCode.stop(); } catch (e) {}
+    async function closeQrScanner() {
+      document.getElementById("qr-screen").style.display = "none";
+      if (html5QrCode && html5QrCode.isScanning) {
+        try {
+          await html5QrCode.stop();
+        } catch (e) {}
+      }
+    }
+
+    async function switchCamera() {
+      currentFacingMode = currentFacingMode === "environment" ? "user" : "environment";
+      await closeQrScanner();
+      openQrScanner();
+    }
+
+    async function toggleFlash() {
+      if (!html5QrCode || !html5QrCode.isScanning) return;
+      try {
+        isFlashOn = !isFlashOn;
+        await html5QrCode.applyVideoConstraints({
+          advanced: [{ torch: isFlashOn }]
+        });
+      } catch (e) {
+        showToast("Flash tidak didukung di kamera ini");
+      }
+    }
+
+    /* JAM & BATERAI LIVE */
+    function updateClock() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, "0");
+      const m = String(now.getMinutes()).padStart(2, "0");
+      document.getElementById("clock-text").textContent = `${h}:${m}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    if (navigator.getBattery) {
+      navigator.getBattery().then((bat) => {
+        const updateBat = () => {
+          document.getElementById("battery-text").textContent = `🔋 ${Math.round(bat.level * 100)}%`;
+        };
+        updateBat();
+        bat.addEventListener("levelchange", updateBat);
+      });
+    }
+  </script>
+</body>
+</html>
+h (e) {}
       }
       flashOn = false;
       document.getElementById("flashBtn").classList.remove("active");
