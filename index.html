@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="color-scheme" content="light" />
+  <title>Riyu Exambro</title>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #FFFFFF !important;
+      color: #1F1F1F !important;
+      overflow: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #FFFFFF !important;
+      color: #1F1F1F !important;
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+    }
+
+    .home-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px;
+      background-color: #FFFFFF;
+    }
+
+    .home-title {
+      font-size: 21px;
+      font-weight: 500;
+      color: #1F1F1F;
+      letter-spacing: -0.2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1F1F1F;
+      border-radius: 50%;
+    }
+
+    .icon-btn:active {
+      background-color: #F0F2F5;
+    }
+
+    .home-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 24px 60px 24px;
+      max-width: 480px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .input-wrapper {
+      position: relative;
+      width: 100%;
+      margin-bottom: 6px;
+    }
+
+    .url-input {
+      width: 100%;
+      height: 54px;
+      padding: 16px 14px;
+      font-size: 16px;
+      color: #1F1F1F;
+      background-color: #FFFFFF;
+      border: 1.5px solid #8E918F;
+      border-radius: 5px;
+      outline: none;
+    }
+
+    .url-input:focus {
+      border-color: #0B65C2;
+      border-width: 2px;
+      padding: 15.5px 13.5px;
+    }
+
+    .floating-label {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background-color: #FFFFFF;
+      padding: 0 4px;
+      font-size: 16px;
+      color: #5F6368;
+      pointer-events: none;
+      transition: all 0.15s ease;
+    }
+
+    .url-input:focus ~ .floating-label,
+    .url-input:not(:placeholder-shown) ~ .floating-label {
+      top: 0;
+      font-size: 12px;
+      color: #0B65C2;
+    }
+
+    .url-input:not(:focus):not(:placeholder-shown) ~ .floating-label {
+      color: #5F6368;
+    }
+
+    .input-wrapper.error .url-input {
+      border-color: #D32F2F !important;
+      border-width: 2px;
+      padding: 15.5px 13.5px;
+    }
+
+    .input-wrapper.error .floating-label {
+      color: #D32F2F !important;
+    }
+
+    .error-text {
+      font-size: 12px;
+      color: #D32F2F;
+      margin-left: 12px;
+      margin-bottom: 14px;
+      min-height: 16px;
+      line-height: 1.3;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      background-color: #0B65C2;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 24px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      text-decoration: none;
+    }
+
+    .sub-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid #ECEEF1;
+      background-color: #FFFFFF;
+      color: #1F1F1F;
+      z-index: 25;
+    }
+
+    .sub-header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .sub-title {
+      font-size: 19px;
+      font-weight: 500;
+      color: #1F1F1F;
+    }
+
+    .sub-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      max-width: 480px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      border: 1px solid #E2E5E9;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      background-color: #FAFBFD;
+      gap: 10px;
+    }
+
+    .history-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .history-url {
+      font-size: 14px;
+      font-weight: 500;
+      color: #1F1F1F;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+
+    .history-time {
+      font-size: 11px;
+      color: #6B7280;
+    }
+
+    .history-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #6B7280;
+      padding: 60px 20px;
+      font-size: 14px;
+    }
+
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      border: 1px solid #E2E5E9;
+      border-radius: 16px;
+      margin-top: 16px;
+      background-color: #FFFFFF;
+    }
+
+    #qrCanvas {
+      width: 210px;
+      height: 210px;
+      image-rendering: pixelated;
+      margin-bottom: 16px;
+    }
+
+    .camera-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background-color: #000000;
+      overflow: hidden;
+    }
+
+    #cameraVideo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #cameraVideo.mirrored {
+      transform: scaleX(-1);
+    }
+
+    .scan-frame-guide {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 224px;
+      height: 224px;
+      transform: translate(-50%, -50%);
+      border: 2px solid rgba(255, 255, 255, 0.88);
+      border-radius: 18px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .camera-status-box {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 154px;
+      z-index: 26;
+      background-color: rgba(17, 24, 39, 0.92);
+      color: #FFFFFF;
+      font-size: 13px;
+      line-height: 1.45;
+      padding: 12px 16px;
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    .camera-status-box.error {
+      background-color: rgba(153, 27, 27, 0.95);
+    }
+
+    .camera-error-name {
+      margin-top: 6px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #FDE68A;
+      word-break: break-word;
+    }
+
+    .retry-cam-btn {
+      margin-top: 10px;
+      padding: 8px 18px;
+      border: none;
+      border-radius: 18px;
+      background-color: #0B65C2;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .scan-controls {
+      position: fixed;
+      bottom: 24px;
+      right: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 25;
+    }
+
+    .cam-fab {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      color: #111111;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .cam-fab:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .cam-fab.flash-on {
+      background-color: #FACC15;
+      color: #111111;
+      border-color: #EAB308;
+    }
+
+    .exam-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background-color: #FFFFFF;
+      border-bottom: 1px solid #E5E7EB;
+      height: 52px;
+    }
+
+    .exam-brand {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1F1F1F;
+    }
+
+    .exam-status {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #374151;
+    }
+
+    .exit-btn {
+      background: none;
+      border: none;
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1F1F1F;
+      border-radius: 8px;
+    }
+
+    .exit-btn:active {
+      background-color: #F3F4F6;
+    }
+
+    .exam-frame-wrap {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      height: calc(100% - 52px);
+      background-color: #FFFFFF;
+    }
+
+    #examIframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .iframe-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background-color: #FFFFFF;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 50;
+    }
+
+    .m3-dialog {
+      width: 100%;
+      max-width: 340px;
+      background-color: #E9EEF6;
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+    }
+
+    .m3-dialog-title {
+      font-size: 22px;
+      font-weight: 500;
+      color: #191C20;
+      margin-bottom: 14px;
+    }
+
+    .m3-dialog-text {
+      font-size: 15px;
+      line-height: 1.45;
+      color: #43474E;
+      margin-bottom: 24px;
+    }
+
+    .m3-dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 16px;
+    }
+
+    .m3-text-btn {
+      background: none;
+      border: none;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #0B65C2;
+      cursor: pointer;
+      border-radius: 20px;
+    }
+
+    .ad-screen {
+      position: fixed;
+      inset: 0;
+      background-color: #FFFFFF;
+      color: #1F1F1F;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+    }
+
+    .ad-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ad-badge {
+      background-color: #FEF3C7;
+      color: #92400E;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .ad-close-btn {
+      background-color: #F3F4F6;
+      color: #6B7280;
+      border: 1px solid #D1D5DB;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: not-allowed;
+    }
+
+    .ad-close-btn.ready {
+      background-color: #0B65C2;
+      color: #FFFFFF;
+      border-color: #0B65C2;
+      cursor: pointer;
+    }
+
+    .ad-card {
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 20px;
+      padding: 28px 22px;
+      text-align: center;
+      max-width: 380px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .ad-cta {
+      display: inline-block;
+      margin-top: 20px;
+      background-color: #0B65C2;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 12px 24px;
+      border-radius: 24px;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. HALAMAN BERANDA -->
+  <div id="homeScreen" class="screen">
+    <header class="home-header">
+      <div class="home-title">Riyu Exambro</div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="openSubScreen('qrGenScreen')" title="Buat QR">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 19h2v2h-2zM19 14h2v2h-2z"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" onclick="openSubScreen('historyScreen')" title="Riwayat">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M12 7v5l3 2"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" onclick="openSubScreen('infoScreen')" title="Informasi">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="home-body">
+      <div id="urlInputWrapper" class="input-wrapper">
+        <input
+          id="urlInput"
+          class="url-input"
+          type="url"
+          placeholder=" "
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+        <label for="urlInput" class="floating-label">Masukkan URL</label>
+      </div>
+      <div id="urlErrorText" class="error-text"></div>
+
+      <button class="btn-primary" onclick="handleAccessUrl()">
+        AKSES URL
+      </button>
+
+      <button class="btn-primary" onclick="openScanner()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          <path d="M14 14h3v3h-3zM18 18h3v3h-3z"></path>
+        </svg>
+        SCAN QR-CODE
+      </button>
+    </main>
+  </div>
+
+  <!-- 2. HALAMAN BUAT QR -->
+  <div id="qrGenScreen" class="screen hidden">
+    <div class="sub-header">
+      <div class="sub-header-left">
+        <button class="icon-btn" onclick="backToHome()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+        </button>
+        <div class="sub-title">Buat QR-Code Ujian</div>
+      </div>
+    </div>
+    <div class="sub-content">
+      <div class="input-wrapper" style="margin-bottom: 14px;">
+        <input id="qrGenInput" class="url-input" type="url" placeholder=" " />
+        <label for="qrGenInput" class="floating-label">Masukkan Link Ujian</label>
+      </div>
+      <button class="btn-primary" onclick="generateQrCode()">GENERATE QR</button>
+
+      <div id="qrResultBox" class="qr-box hidden">
+        <canvas id="qrCanvas" width="210" height="210"></canvas>
+        <button class="btn-primary" style="margin-bottom: 8px;" onclick="downloadQrCode()">UNDUH QR PNG</button>
+        <button class="m3-text-btn" onclick="openGeneratedUrl()">Buka Link Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. HALAMAN RIWAYAT -->
+  <div id="historyScreen" class="screen hidden">
+    <div class="sub-header">
+      <div class="sub-header-left">
+        <button class="icon-btn" onclick="backToHome()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+        </button>
+        <div class="sub-title">Riwayat Ujian</div>
+      </div>
+      <button class="m3-text-btn" onclick="clearAllHistory()">Hapus Semua</button>
+    </div>
+    <div id="historyListContainer" class="sub-content"></div>
+  </div>
+
+  <!-- 4. HALAMAN INFO -->
+  <div id="infoScreen" class="screen hidden">
+    <div class="sub-header">
+      <div class="sub-header-left">
+        <button class="icon-btn" onclick="backToHome()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+        </button>
+        <div class="sub-title">Tentang Riyu Exambro</div>
+      </div>
+    </div>
+    <div class="sub-content" style="line-height: 1.6; color: #374151; font-size: 14px;">
+      <p style="margin-bottom: 12px;"><strong>Riyu Exambro</strong> adalah peramban ujian ringan untuk mengakses tautan evaluasi daring maupun pemindaian QR-Code secara cepat.</p>
+      <p style="margin-bottom: 12px;">• Tautan ujian yang berhasil diakses akan otomatis tersimpan di menu <strong>Riwayat</strong>.</p>
+      <p>• Gunakan tombol keluar <strong>[→</strong> di pojok kanan atas layar ujian apabila sudah selesai mengerjakan.</p>
+    </div>
+  </div>
+
+  <!-- 5. HALAMAN SCAN QR-CODE -->
+  <div id="scanScreen" class="screen hidden">
+    <div class="sub-header">
+      <div class="sub-header-left">
+        <button class="icon-btn" onclick="closeScanner()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+        </button>
+        <div class="sub-title">Scan Qr-Code</div>
+      </div>
+    </div>
+
+    <div id="cameraStage" class="camera-stage">
+      <video id="cameraVideo" playsinline autoplay muted></video>
+      <div class="scan-frame-guide" aria-hidden="true"></div>
+      <canvas id="qrScanCanvas" class="hidden"></canvas>
+
+      <div id="cameraStatusBox" class="camera-status-box hidden">
+        <div id="cameraStatusText"></div>
+        <div id="cameraErrorName" class="camera-error-name hidden"></div>
+        <button id="retryCameraBtn" type="button" class="retry-cam-btn hidden" onclick="startCamera()">
+          Coba Lagi
+        </button>
+      </div>
+
+      <div class="scan-controls">
+        <button id="flashFab" class="cam-fab" onclick="toggleFlash()" title="Flash">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+          </svg>
+        </button>
+        <button id="switchCamFab" class="cam-fab" onclick="switchCamera()" title="Ganti Kamera">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4"></path>
+            <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. HALAMAN UJIAN -->
+  <div id="examScreen" class="screen hidden">
+    <div class="exam-topbar">
+      <div class="exam-brand">Riyu Exambro</div>
+      <div class="exam-status">
+        <span id="examClock">12:00</span>
+        <span id="examBattery">100%</span>
+        <button class="exit-btn" onclick="openExitConfirm()" title="Keluar Ujian">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5"></path>
+            <polyline points="16 16 20 12 16 8"></polyline>
+            <line x1="20" y1="12" x2="9" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="exam-frame-wrap">
+      <iframe id="examIframe" sandbox="allow-forms allow-scripts allow-same-origin allow-popups"></iframe>
+      <div id="iframeFallback" class="iframe-fallback hidden">
+        <p style="font-size: 15px; font-weight: 600; margin-bottom: 8px;">Halaman Ujian Siap Diakses</p>
+        <p id="fallbackUrlLabel" style="font-size: 13px; color: #4B5563; word-break: break-all; margin-bottom: 18px;"></p>
+        <a id="directOpenAnchor" href="#" target="_blank" rel="noopener" class="btn-primary" style="max-width: 240px;">BUKA HALAMAN UJIAN</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. POP-UP KONFIRMASI KELUAR MATERIAL 3 -->
+  <div id="exitConfirmModal" class="modal-backdrop hidden">
+    <div class="m3-dialog">
+      <div class="m3-dialog-title">Konfirmasi</div>
+      <div class="m3-dialog-text">
+        Anda akan meninggalkan halaman?<br />
+        Mungkin Anda akan melihat iklan.
+      </div>
+      <div class="m3-dialog-actions">
+        <button class="m3-text-btn" onclick="closeExitConfirm()">Batal</button>
+        <button class="m3-text-btn" onclick="confirmExitToAd()">Keluar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. LAYAR IKLAN INTERSTITIAL -->
+  <div id="adScreen" class="ad-screen hidden">
+    <div class="ad-header">
+      <span class="ad-badge">Iklan</span>
+      <button id="adCloseBtn" class="ad-close-btn" disabled onclick="finishAdAndReturnHome()">
+        Tutup dalam 5d
+      </button>
+    </div>
+
+    <div class="ad-card">
+      <div style="font-size: 12px; color: #64748B; font-weight: 600; margin-bottom: 8px;">RIYU EXAMBRO PARTNER</div>
+      <h2 style="font-size: 21px; font-weight: 700; color: #1F1F1F; margin-bottom: 10px;">Sesi Ujian Selesai</h2>
+      <p style="font-size: 14px; line-height: 1.5; color: #475569;">
+        Tautan ujian Anda sudah tersimpan otomatis di menu Riwayat.
+      </p>
+      <button class="ad-cta" onclick="finishAdAndReturnHome()">KEMBALI KE BERANDA</button>
+    </div>
+
+    <div style="text-align: center; font-size: 11px; color: #6B7280;">
+      Iklan Sponsor • Riyu Exambro
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "riyu_exambro_history_v1";
+    let currentExamUrl = "";
+    let mediaStream = null;
+    let facingMode = "environment";
+    let flashOn = false;
+    let adTimer = null;
+    let scanActive = false;
+    let isStartingCamera = false;
+
+    const urlInput = document.getElementById("urlInput");
+    const urlInputWrapper = document.getElementById("urlInputWrapper");
+    const urlErrorText = document.getElementById("urlErrorText");
+
+    urlInput.addEventListener("input", () => {
+      clearUrlError();
+    });
+
+    urlInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleAccessUrl();
+    });
+
+    function showUrlError(msg) {
+      urlInputWrapper.classList.add("error");
+      urlErrorText.textContent = msg;
+    }
+
+    function clearUrlError() {
+      urlInputWrapper.classList.remove("error");
+      urlErrorText.textContent = "";
+    }
+
+    function normalizeAndValidateUrl(raw) {
+      const val = raw.trim();
+      if (!val) return { valid: false, reason: "Masukkan URL terlebih dahulu" };
+      let candidate = val;
+      if (!/^https?:\/\//i.test(candidate)) {
+        if (/^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+/.test(candidate)) {
+          candidate = "https://" + candidate;
+        } else {
+          return { valid: false, reason: "Format URL tidak valid (gunakan https://...)" };
+        }
+      }
+      try {
+        const parsed = new URL(candidate);
+        if (!parsed.hostname.includes(".")) {
+          return { valid: false, reason: "Domain URL tidak valid" };
+        }
+        return { valid: true, url: parsed.href };
+      } catch {
+        return { valid: false, reason: "Format URL tidak valid" };
+      }
+    }
+
+    function handleAccessUrl() {
+      const check = normalizeAndValidateUrl(urlInput.value);
+      if (!check.valid) {
+        showUrlError(check.reason);
+        urlInput.focus();
+        return;
+      }
+      clearUrlError();
+      startExamSession(check.url);
+    }
+
+    function getHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistoryItem(url) {
+      const list = getHistory().filter((item) => item.url !== url);
+      const now = new Date();
+      const timeStr = now.toLocaleDateString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      list.unshift({ url, time: timeStr });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 30)));
+    }
+
+    function renderHistory() {
+      const container = document.getElementById("historyListContainer");
+      const list = getHistory();
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-state">Belum ada riwayat ujian.<br/>Link ujian yang Anda akses akan otomatis tersimpan di sini.</div>`;
+        return;
+      }
+
+      container.innerHTML = list
+        .map(
+          (item, idx) => `
+          <div class="history-item">
+            <div class="history-info">
+              <div class="history-url">${escapeHtml(item.url)}</div>
+              <div class="history-time">${escapeHtml(item.time)}</div>
+            </div>
+            <div class="history-actions">
+              <button class="icon-btn" title="Buka Ujian" onclick="openFromHistory(${idx})">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B65C2" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+              <button class="icon-btn" title="Hapus" onclick="deleteHistoryItem(${idx})">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#D32F2F" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                </svg>
+              </button>
+            </div>
+          </div>`
+        )
+        .join("");
+    }
+
+    function openFromHistory(idx) {
+      const list = getHistory();
+      if (list[idx]) {
+        startExamSession(list[idx].url);
+      }
+    }
+
+    function deleteHistoryItem(idx) {
+      const list = getHistory();
+      list.splice(idx, 1);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderHistory();
+    }
+
+    function clearAllHistory() {
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function openSubScreen(id) {
+      document.getElementById("homeScreen").classList.add("hidden");
+      document.getElementById(id).classList.remove("hidden");
+      if (id === "historyScreen") renderHistory();
+    }
+
+    function backToHome() {
+      ["qrGenScreen", "historyScreen", "infoScreen", "scanScreen", "examScreen", "adScreen"].forEach((id) => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      document.getElementById("homeScreen").classList.remove("hidden");
+    }
+
+    function generateQrCode() {
+      const inputVal = document.getElementById("qrGenInput").value;
+      const check = normalizeAndValidateUrl(inputVal);
+      if (!check.valid) {
+        alert(check.reason);
+        return;
+      }
+      currentExamUrl = check.url;
+      const canvas = document.getElementById("qrCanvas");
+      const ctx = canvas.getContext("2d");
+      const size = 21;
+      const cell = canvas.width / size;
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#000000";
+
+      const drawFinder = (ox, oy) => {
+        ctx.fillRect(ox * cell, oy * cell, 7 * cell, 7 * cell);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect((ox + 1) * cell, (oy + 1) * cell, 5 * cell, 5 * cell);
+        ctx.fillStyle = "#000000";
+        ctx.fillRect((ox + 2) * cell, (oy + 2) * cell, 3 * cell, 3 * cell);
+      };
+      drawFinder(0, 0);
+      drawFinder(size - 7, 0);
+      drawFinder(0, size - 7);
+
+      let hash = 2166136261;
+      for (let i = 0; i < check.url.length; i++) {
+        hash ^= check.url.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const inFinder =
+            (x < 8 && y < 8) ||
+            (x >= size - 8 && y < 8) ||
+            (x < 8 && y >= size - 8);
+          if (inFinder) continue;
+          const bit = ((hash >>> ((x * 7 + y * 13) % 31)) ^ (x * y + check.url.length)) & 1;
+          if (bit) {
+            ctx.fillRect(x * cell, y * cell, cell, cell);
+          }
+        }
+      }
+
+      document.getElementById("qrResultBox").classList.remove("hidden");
+    }
+
+    function downloadQrCode() {
+      const canvas = document.getElementById("qrCanvas");
+      const link = document.createElement("a");
+      link.download = "RiyuExambro-QR.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function openGeneratedUrl() {
+      if (currentExamUrl) startExamSession(currentExamUrl);
+    }
+
+    // --- KAMERA & SCAN QR-CODE ---
+    function setCameraStatus(message, options = {}) {
+      const {
+        isError = false,
+        showRetry = false,
+        rawErrorName = "",
+        rawErrorMessage = ""
+      } = options;
+
+      const box = document.getElementById("cameraStatusBox");
+      const textEl = document.getElementById("cameraStatusText");
+      const errNameEl = document.getElementById("cameraErrorName");
+      const retryBtn = document.getElementById("retryCameraBtn");
+
+      if (!message) {
+        box.classList.add("hidden");
+        box.classList.remove("error");
+        errNameEl.textContent = "";
+        errNameEl.classList.add("hidden");
+        retryBtn.classList.add("hidden");
+        return;
+      }
+
+      textEl.textContent = message;
+      box.classList.remove("hidden");
+      box.classList.toggle("error", isError);
+
+      if (rawErrorName || rawErrorMessage) {
+        const detail = [rawErrorName, rawErrorMessage].filter(Boolean).join(": ");
+        errNameEl.textContent = "Error browser: " + detail;
+        errNameEl.classList.remove("hidden");
+      } else {
+        errNameEl.textContent = "";
+        errNameEl.classList.add("hidden");
+      }
+
+      retryBtn.classList.toggle("hidden", !showRetry);
+    }
+
+    function updateCameraMirror() {
+      const video = document.getElementById("cameraVideo");
+      video.classList.toggle("mirrored", facingMode === "user");
+    }
+
+    function isHttpsOrSecureContext() {
+      if (window.isSecureContext) return true;
+      const host = window.location.hostname;
+      return host === "localhost" || host === "127.0.0.1" || window.location.protocol === "https:";
+    }
+
+    async function checkBrowserCameraPermission() {
+      if (!navigator.permissions || typeof navigator.permissions.query !== "function") {
+        return { state: "unknown" };
+      }
+      try {
+        const status = await navigator.permissions.query({ name: "camera" });
+        return { state: status.state };
+      } catch (err) {
+        return {
+          state: "unknown",
+          errName: err && err.name ? err.name : "",
+          errMessage: err && err.message ? err.message : ""
+        };
+      }
+    }
+
+    async function findCameraDeviceId(preferredMode) {
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.enumerateDevices !== "function") {
+        return null;
+      }
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const videoInputs = devices.filter((d) => d.kind === "videoinput");
+      if (videoInputs.length === 0) return null;
+
+      const isFront = (label) => /front|depan|user|selfie|camera 1|facing 1/i.test(label);
+      const isBack = (label) => /back|belakang|rear|environment|camera 0|facing 0/i.test(label);
+
+      if (preferredMode === "environment") {
+        const backCam = videoInputs.find((d) => isBack(d.label));
+        if (backCam) return backCam.deviceId;
+        const nonFrontCam = videoInputs.find((d) => !isFront(d.label));
+        if (nonFrontCam) return nonFrontCam.deviceId;
+        return videoInputs[videoInputs.length - 1].deviceId;
+      } else {
+        const frontCam = videoInputs.find((d) => isFront(d.label));
+        if (frontCam) return frontCam.deviceId;
+        return videoInputs[0].deviceId;
+      }
+    }
+
+    function classifyCameraError(err) {
+      const name = err && err.name ? String(err.name) : "UnknownError";
+      const message = err && err.message ? String(err.message) : "";
+
+      if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+        return {
+          userMessage: "Akses kamera ditolak oleh browser/WebView.",
+          rawErrorName: name,
+          rawErrorMessage: message
+        };
+      }
+      if (name === "NotReadableError" || name === "TrackStartError") {
+        return {
+          userMessage: "Kamera gagal diakses (kemungkinan sedang dipakai aplikasi lain atau gagal menginisialisasi perangkat keras).",
+          rawErrorName: name,
+          rawErrorMessage: message
+        };
+      }
+      if (name === "OverconstrainedError" || name === "ConstraintNotSatisfiedError") {
+        return {
+          userMessage: "Kamera yang diminta tidak memenuhi constraint perangkat.",
+          rawErrorName: name,
+          rawErrorMessage: message
+        };
+      }
+      if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+        return {
+          userMessage: "Perangkat kamera tidak ditemukan.",
+          rawErrorName: name,
+          rawErrorMessage: message
+        };
+      }
+      if (name === "SecurityError") {
+        return {
+          userMessage: "Akses kamera diblokir karena konteks keamanan (bukan HTTPS/secure context).",
+          rawErrorName: name,
+          rawErrorMessage: message
+        };
+      }
+      return {
+        userMessage: "Gagal membuka kamera.",
+        rawErrorName: name,
+        rawErrorMessage: message
+      };
+    }
+
+    async function openScanner() {
+      facingMode = "environment";
+      flashOn = false;
+      document.getElementById("flashFab").classList.remove("flash-on");
+      document.getElementById("homeScreen").classList.add("hidden");
+      document.getElementById("scanScreen").classList.remove("hidden");
+      await startCamera();
+    }
+
+    async function startCamera() {
+      if (isStartingCamera) return;
+      isStartingCamera = true;
+
+      try {
+        stopCamera();
+        scanActive = true;
+        updateCameraMirror();
+
+        const video = document.getElementById("cameraVideo");
+        video.style.objectFit = "cover";
+        video.setAttribute("playsinline", "");
+        video.setAttribute("autoplay", "");
+        video.muted = true;
+        video.playsInline = true;
+        video.autoplay = true;
+        video.muted = true;
+
+        if (!isHttpsOrSecureContext()) {
+          setCameraStatus(
+            "Website tidak berjalan pada secure context HTTPS (protokol saat ini: " + window.location.protocol + "//). Kamera browser memerlukan HTTPS.",
+            {
+              isError: true,
+              showRetry: true,
+              rawErrorName: "InsecureContextError",
+              rawErrorMessage: "Protocol is " + window.location.protocol
+            }
+          );
+          return;
+        }
+
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+          setCameraStatus(
+            "navigator.mediaDevices.getUserMedia() tidak tersedia pada browser ini.",
+            {
+              isError: true,
+              showRetry: true,
+              rawErrorName: "MediaDevicesUnavailable",
+              rawErrorMessage: "navigator.mediaDevices.getUserMedia is undefined"
+            }
+          );
+          return;
+        }
+
+        const permCheck = await checkBrowserCameraPermission();
+        if (permCheck.state === "denied") {
+          setCameraStatus(
+            "Status izin kamera di browser adalah 'denied' (meskipun izin Android sudah aktif).",
+            {
+              isError: true,
+              showRetry: true,
+              rawErrorName: "PermissionStateDenied",
+              rawErrorMessage: "navigator.permissions camera state: denied"
+            }
+          );
+          return;
+        }
+
+        setCameraStatus(
+          facingMode === "environment"
+            ? "Mengaktifkan kamera belakang..."
+            : "Mengaktifkan kamera depan...",
+          { isError: false, showRetry: false }
+        );
+
+        const constraintAttempts = [
+          {
+            video: {
+              facingMode: { exact: facingMode },
+              width: { ideal: 1280 },
+              height: { ideal: 720 }
+            },
+            audio: false
+          },
+          {
+            video: {
+              facingMode: { ideal: facingMode },
+              width: { ideal: 1280 },
+              height: { ideal: 720 }
+            },
+            audio: false
+          },
+          {
+            video: { facingMode: facingMode },
+            audio: false
+          }
+        ];
+
+        const deviceId = await findCameraDeviceId(facingMode).catch(() => null);
+        if (deviceId) {
+          constraintAttempts.push({
+            video: { deviceId: { exact: deviceId } },
+            audio: false
+          });
+        }
+        constraintAttempts.push({ video: true, audio: false });
+
+        let primaryError = null;
+        for (let i = 0; i < constraintAttempts.length; i++) {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia(constraintAttempts[i]);
+            mediaStream = stream;
+            video.srcObject = stream;
+            await video.play();
+            setCameraStatus("", { isError: false, showRetry: false });
+            await refreshFlashButtonState();
+            startQrDetectionLoop(video);
+            return;
+          } catch (err) {
+            if (!primaryError) {
+              primaryError = err;
+            }
+            const errName = err && err.name ? err.name : "";
+            if (errName === "NotAllowedError" || errName === "PermissionDeniedError" || errName === "SecurityError") {
+              primaryError = err;
+              break;
+            }
+          }
+        }
+
+        const parsedErr = classifyCameraError(primaryError);
+        setCameraStatus(parsedErr.userMessage, {
+          isError: true,
+          showRetry: true,
+          rawErrorName: parsedErr.rawErrorName,
+          rawErrorMessage: parsedErr.rawErrorMessage
+        });
+      } finally {
+        isStartingCamera = false;
+      }
+    }
+
+    async function refreshFlashButtonState() {
+      const flashFab = document.getElementById("flashFab");
+      if (!mediaStream) {
+        flashFab.disabled = true;
+        return;
+      }
+      const track = mediaStream.getVideoTracks()[0];
+      if (!track || typeof track.getCapabilities !== "function") {
+        flashFab.disabled = true;
+        return;
+      }
+      try {
+        const caps = track.getCapabilities();
+        flashFab.disabled = !("torch" in caps);
+      } catch {
+        flashFab.disabled = true;
+      }
+    }
+
+    function stopCamera() {
+      scanActive = false;
+      if (mediaStream) {
+        mediaStream.getTracks().forEach((track) => {
+          try {
+            if (flashOn && typeof track.applyConstraints === "function") {
+              track.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+            }
+          } catch {}
+          track.stop();
+        });
+        mediaStream = null;
+      }
+      const video = document.getElementById("cameraVideo");
+      if (video) {
+        video.srcObject = null;
+      }
+    }
+
+    function closeScanner() {
+      flashOn = false;
+      document.getElementById("flashFab").classList.remove("flash-on");
+      stopCamera();
+      setCameraStatus("", { isError: false, showRetry: false });
+      backToHome();
+    }
+
+    async function switchCamera() {
+      facingMode = facingMode === "environment" ? "user" : "environment";
+      flashOn = false;
+      document.getElementById("flashFab").classList.remove("flash-on");
+      await startCamera();
+    }
+
+    async function toggleFlash() {
+      if (!mediaStream) {
+        setCameraStatus("Kamera belum aktif.", {
+          isError: true,
+          showRetry: true,
+          rawErrorName: "NoActiveStream",
+          rawErrorMessage: "mediaStream is null"
+        });
+        return;
+      }
+      const track = mediaStream.getVideoTracks()[0];
+      if (!track || typeof track.getCapabilities !== "function" || typeof track.applyConstraints !== "function") {
+        setCameraStatus("Flash tidak didukung pada kamera ini.", {
+          isError: true,
+          showRetry: false,
+          rawErrorName: "TorchUnsupported",
+          rawErrorMessage: "getCapabilities or applyConstraints unavailable"
+        });
+        return;
+      }
+
+      const caps = track.getCapabilities();
+      if (!("torch" in caps)) {
+        setCameraStatus("Flash tidak tersedia pada kamera yang sedang aktif.", {
+          isError: true,
+          showRetry: false,
+          rawErrorName: "TorchNotAvailable",
+          rawErrorMessage: "torch capability not present"
+        });
+        return;
+      }
+
+      const nextFlash = !flashOn;
+      try {
+        await track.applyConstraints({ advanced: [{ torch: nextFlash }] });
+        flashOn = nextFlash;
+        document.getElementById("flashFab").classList.toggle("flash-on", flashOn);
+        setCameraStatus("", { isError: false, showRetry: false });
+      } catch (err) {
+        const parsedErr = classifyCameraError(err);
+        setCameraStatus("Gagal mengubah status flash.", {
+          isError: true,
+          showRetry: false,
+          rawErrorName: parsedErr.rawErrorName,
+          rawErrorMessage: parsedErr.rawErrorMessage
+        });
+      }
+    }
+
+    function decodeFrameWithJsQr(canvas, ctx, video) {
+      if (typeof window.jsQR !== "function") return null;
+      const w = video.videoWidth;
+      const h = video.videoHeight;
+      if (!w || !h) return null;
+      canvas.width = w;
+      canvas.height = h;
+      ctx.drawImage(video, 0, 0, w, h);
+      const imageData = ctx.getImageData(0, 0, w, h);
+      const result = window.jsQR(imageData.data, imageData.width, imageData.height, {
+        inversionAttempts: "attemptBoth"
+      });
+      return result && result.data ? result.data : null;
+    }
+
+    function startQrDetectionLoop(video) {
+      const hasBarcodeDetector = "BarcodeDetector" in window;
+      const detector = hasBarcodeDetector ? new BarcodeDetector({ formats: ["qr_code"] }) : null;
+      const scanCanvas = document.getElementById("qrScanCanvas");
+      const scanCtx = scanCanvas.getContext("2d", { willReadFrequently: true });
+
+      const step = async () => {
+        if (!scanActive || !mediaStream || document.getElementById("scanScreen").classList.contains("hidden")) {
+          return;
+        }
+        try {
+          if (video.readyState >= video.HAVE_CURRENT_DATA && video.videoWidth > 0 && video.videoHeight > 0) {
+            let decodedText = null;
+            if (detector) {
+              try {
+                const barcodes = await detector.detect(video);
+                if (barcodes.length > 0 && barcodes[0].rawValue) {
+                  decodedText = barcodes[0].rawValue;
+                }
+              } catch {}
+            }
+            if (!decodedText) {
+              decodedText = decodeFrameWithJsQr(scanCanvas, scanCtx, video);
+            }
+            if (decodedText) {
+              const check = normalizeAndValidateUrl(decodedText);
+              if (check.valid) {
+                closeScanner();
+                startExamSession(check.url);
+                return;
+              }
+            }
+          }
+        } catch {}
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    // --- FITUR UJIAN, RIWAYAT, KONFIRMASI & IKLAN ---
+    function startExamSession(url) {
+      currentExamUrl = url;
+      saveHistoryItem(url);
+
+      ["homeScreen", "qrGenScreen", "historyScreen", "infoScreen", "scanScreen"].forEach((id) => {
+        document.getElementById(id).classList.add("hidden");
+      });
+
+      const examScreen = document.getElementById("examScreen");
+      const iframe = document.getElementById("examIframe");
+      const fallback = document.getElementById("iframeFallback");
+
+      fallback.classList.add("hidden");
+      iframe.src = url;
+      document.getElementById("fallbackUrlLabel").textContent = url;
+      document.getElementById("directOpenAnchor").href = url;
+
+      examScreen.classList.remove("hidden");
+      updateClockAndBattery();
+    }
+
+    function updateClockAndBattery() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      document.getElementById("examClock").textContent = `${hh}:${mm}`;
+
+      if (navigator.getBattery) {
+        navigator.getBattery().then((bat) => {
+          document.getElementById("examBattery").textContent = `${Math.round(bat.level * 100)}%`;
+        });
+      }
+    }
+    setInterval(updateClockAndBattery, 15000);
+
+    function openExitConfirm() {
+      document.getElementById("exitConfirmModal").classList.remove("hidden");
+    }
+
+    function closeExitConfirm() {
+      document.getElementById("exitConfirmModal").classList.add("hidden");
+    }
+
+    function confirmExitToAd() {
+      closeExitConfirm();
+      document.getElementById("examIframe").src = "about:blank";
+      document.getElementById("examScreen").classList.add("hidden");
+
+      const adScreen = document.getElementById("adScreen");
+      const closeBtn = document.getElementById("adCloseBtn");
+      adScreen.classList.remove("hidden");
+
+      let seconds = 5;
+      closeBtn.disabled = true;
+      closeBtn.classList.remove("ready");
+      closeBtn.textContent = `Tutup dalam ${seconds}d`;
+
+      if (adTimer) clearInterval(adTimer);
+      adTimer = setInterval(() => {
+        seconds--;
+        if (seconds > 0) {
+          closeBtn.textContent = `Tutup dalam ${seconds}d`;
+        } else {
+          clearInterval(adTimer);
+          closeBtn.disabled = false;
+          closeBtn.classList.add("ready");
+          closeBtn.textContent = "✕ Tutup Iklan";
+        }
+      }, 1000);
+    }
+
+    function finishAdAndReturnHome() {
+      if (adTimer) clearInterval(adTimer);
+      document.getElementById("adScreen").classList.add("hidden");
+      backToHome();
+    }
+  </script>
+</body>
+</html>
